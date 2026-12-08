@@ -1,9 +1,7 @@
 package com.kushwahatech.springai.controller;
 
-import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.ollama.OllamaChatModel;
-import org.springframework.ai.openai.OpenAiChatModel;
-import org.springframework.beans.factory.annotation.Qualifier;
+import com.kushwahatech.springai.entity.Tut;
+import com.kushwahatech.springai.service.ChatService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -14,31 +12,16 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping
 public class ChatController {
 
-//    private ChatClient chatClient;
-    private ChatClient openAiChaClient;
-    private ChatClient ollamaChaClient;
+    private final ChatService chatService;
 
-    public ChatController(
-            @Qualifier("openAiChatClient") ChatClient openAiChaClient,
-            @Qualifier("ollamaChatClient") ChatClient ollamaChaClient){
-        this.openAiChaClient = openAiChaClient;
-        this.ollamaChaClient = ollamaChaClient;
-
+    public ChatController(ChatService chatService){
+        this.chatService = chatService;
     }
 
-//    public ChatController(ChatClient.Builder builder){
-//        this.chatClient = builder.build();
-//    }
-//    public ChatController(OpenAiChatModel openAiChatModel, OllamaChatModel ollamaChatModel){
-//        this.openAiChaClient = ChatClient.builder(openAiChatModel).build();
-//        this.ollamaChaClient = ChatClient.builder(ollamaChatModel).build();
-//    }
-
     @GetMapping("/chat")
-    public ResponseEntity<String> chat(@RequestParam(value = "q", required = true) String q){
+    public ResponseEntity<Tut> chat(@RequestParam(value = "q", required = true) String q){
 
-//        var resultResponse = chatClient.prompt(q).call().content();
-        var resultResponse = ollamaChaClient.prompt(q).call().content();
-        return ResponseEntity.ok(resultResponse);
+        return ResponseEntity.ok(chatService.chat6(q));
+
     }
 }
