@@ -3,8 +3,12 @@ package com.kushwahatech.springai.service;
 import com.kushwahatech.springai.entity.Tut;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 public class ChatServiceImpl implements ChatService{
@@ -82,7 +86,7 @@ public class ChatServiceImpl implements ChatService{
         return chatResponseMetadata.getModel();
     }
 
-    //  Prompting and Parsing Responses in Entities and List
+    //  Prompting and Parsing Responses in Entities
     @Override
     public Tut chat6(String query) {
         String prompt = "Tell me about Virat Kohli?";
@@ -93,5 +97,29 @@ public class ChatServiceImpl implements ChatService{
                 .entity(Tut.class);
 
         return tutorial;
+    }
+
+    //  Prompting and Parsing Responses in Entities and List
+    public List<Tut> chat7(String query) {
+        String prompt = "Tell me about Virat Kohli?";
+//        call the LLM for response
+        List<Tut> tutorial = openAiChatClient
+                .prompt(query)
+                .call()
+                .entity(new ParameterizedTypeReference<List<Tut>>() {});
+
+        return tutorial;
+    }
+
+    //Prompt Defaults
+    public String chat8(String q){
+        String prompt = "Tell me about Virat Kohli?";
+        Prompt prompt1 = new Prompt(q, OpenAiChatOptions.builder()
+                .model("gpt-4o-mini")
+                .temperature(0.3)
+                .maxTokens(1000)
+                .build());
+
+        return "";
     }
 }
