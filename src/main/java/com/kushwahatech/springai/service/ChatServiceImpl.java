@@ -1,6 +1,7 @@
 package com.kushwahatech.springai.service;
 
 import com.kushwahatech.springai.entity.Tut;
+import com.openai.models.decisions.DecisionInputMessage;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.openai.OpenAiChatOptions;
@@ -121,5 +122,24 @@ public class ChatServiceImpl implements ChatService{
                 .build());
 
         return "";
+    }
+
+    //Dynamic Templates, Prompt Templating Dynamic Prompts
+    public String chat9(String query){
+//        String prompt = "Tell me about Virat Kohli?";
+//        Prompt prompt1 = new Prompt(q, OpenAiChatOptions.builder()
+//                .model("gpt-4o-mini")
+//                .temperature(0.3)
+//                .maxTokens(1000)
+//                .build());
+        Prompt prompt = new Prompt(query);
+        //Modify this prompt and extra things to prompt make it more interactive
+        String queryStr = "As an expert in coding and programing. Always write program in java. Now reply for this question :"+ query;
+        var tutorial = openAiChatClient
+                .prompt()
+                .user(u->u.text(queryStr).param("query", query))
+                .call()
+                .content();
+        return tutorial;
     }
 }
