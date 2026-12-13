@@ -24,4 +24,11 @@ public class ChatController {
         return ResponseEntity.ok(chatService.chat6(q));
 
     }
+
+    @GetMapping("/chatTemplate")
+    public ResponseEntity<String> chatTemplate(@RequestParam(value = "q", required = true) String q){
+
+        return ResponseEntity.ok(chatService.chatTemplate(q));
+
+    }
 }

@@ -4,12 +4,14 @@ import com.kushwahatech.springai.entity.Tut;
 import com.openai.models.decisions.DecisionInputMessage;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class ChatServiceImpl implements ChatService{
@@ -141,5 +143,23 @@ public class ChatServiceImpl implements ChatService{
                 .call()
                 .content();
         return tutorial;
+    }
+
+    public String chatTemplate(String q){
+        // First step: Prompt templating
+        PromptTemplate strTemplate = PromptTemplate
+                .builder()
+                .template("What is {techName}? tell me example of {exampleName} ")
+                .build();
+        // Second step: Render the message
+        String renderMessage =strTemplate.render(Map.of(
+                "techName","Spring",
+                "exampleName","Spring Boot"
+        ));
+        // third step: create the prompt
+        Prompt prompt = new Prompt(renderMessage);
+        // step 4: call chatClient
+        var content = this.openAiChatClient.prompt(prompt).call().content();
+        return content;
     }
 }
