@@ -5,6 +5,7 @@ import com.openai.models.decisions.DecisionInputMessage;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.prompt.PromptTemplate;
+import org.springframework.ai.chat.prompt.SystemPromptTemplate;
 import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.ParameterizedTypeReference;
@@ -162,4 +163,23 @@ public class ChatServiceImpl implements ChatService{
         var content = this.openAiChatClient.prompt(prompt).call().content();
         return content;
     }
+    // Roles based prompting for example User, System, Assistant , tools/functions/call
+    public String systemPrompt(String q){
+        var systemPromptTemp = SystemPromptTemplate.builder()
+                .template("you are a helpful coding assistant. you are an expert in coding.")
+                .build();
+        var renderSystemMessage = systemPromptTemp.createMessage();
+
+        var userPromptTemplate = PromptTemplate.builder()
+                .template("What is {techName}? tell me example of {exampleName} ")
+                .build();
+
+        var renderUsrPromptMessage =userPromptTemplate.createMessage(Map.of(
+                "techName","Spring",
+                "exampleName","Spring Boot"
+        ));
+        Prompt prompt = new Prompt(renderSystemMessage,renderUsrPromptMessage);
+        return openAiChatClient.prompt(prompt).call().content();
+    }
+
 }
